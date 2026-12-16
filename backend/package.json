@@ -5,6 +5,8 @@
   "license": "MIT",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "migrate": "node scripts/migrate.cjs",
+    "bootstrap:admin": "node scripts/create-admin.cjs",
     "start": "node dist/index.js",
     "dev": "nodemon --watch src --ext ts,json --exec \"ts-node src/index.ts\"",
     "test": "jest --runInBand",

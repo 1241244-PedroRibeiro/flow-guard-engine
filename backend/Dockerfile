@@ -38,6 +38,8 @@ RUN apk add --no-cache python3 make g++ && \
 
 # Copy compiled dist folder from builder stage
 COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/scripts ./scripts
+COPY --from=builder /app/src/infrastructure/persistence/migrations ./src/infrastructure/persistence/migrations
 
 # Expose internal application port
 EXPOSE 3050
