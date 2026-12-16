@@ -1,0 +1,20 @@
+@startuml
+actor Client
+participant "Telemetry API" as API
+participant "Window engine" as Engine
+database PostgreSQL as DB
+participant "Outbox relay" as Relay
+participant "Webhook receiver" as Receiver
+Client -> API: POST telemetry
+API -> Engine: validate and evaluate
+Engine --> API: statistics and severity
+API -> DB: BEGIN / reading / alert / outbox / line status
+API -> DB: COMMIT
+API --> Client: 201
+loop background poll
+  Relay -> DB: claim due events (SKIP LOCKED)
+  Relay -> Receiver: signed POST
+  Receiver --> Relay: delivery result
+  Relay -> DB: mark delivered or schedule retry
+end
+@enduml
