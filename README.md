@@ -12,7 +12,7 @@ Built with strict **Clean Architecture** and **Domain-Driven Design (DDD)** prin
 * **Framework:** NestJS
 * **Architecture:** Clean Architecture, Modular Monolith, CQRS (Light)
 * **Database:** PostgreSQL (Strict constraints, ACID, Pessimistic Locking)
-* **Testing:** Jest (144 Unit/Integration tests) + Bruno (78 Git-native E2E API tests)
+* **Testing:** Jest, Supertest, PostgreSQL integration tests and Bruno API workflows
 * **API:** RESTful JSON API (Contract-First OpenAPI 3.0)
 
 ## 🤖 AI-Assisted Engineering Context
@@ -38,7 +38,7 @@ The repository contains exhaustive architectural documentation located in the `d
 
 ### Prerequisites
 * Docker & Docker Compose
-* Node.js (v18+)
+* Node.js 20+
 
 ### Running the Application
 1. Clone the repository:
@@ -46,31 +46,30 @@ The repository contains exhaustive architectural documentation located in the `d
    git clone https://github.com/1241244-PedroRibeiro/flow-guard-engine.git
    cd flow-guard-engine
    ```
-2. Boot the infrastructure and database (runs migrations automatically):
+2. Set a local JWT secret and boot the development infrastructure. The database initializes its seed data on first start.
    ```bash
+   export JWT_SECRET="$(node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("hex"))')"
    docker compose up -d
    ```
+   In PowerShell, use `$env:JWT_SECRET = node -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))"`.
 3. The API is now available at `http://localhost:3050/api/v1`
-4. Access the OpenAPI documentation at `http://localhost:3050/api/docs`
+4. The OpenAPI contract is in [docs/api/openapi.yaml](docs/api/openapi.yaml).
 
 ## 🧪 Testing
 FlowGuard employs a rigorous 4-layer testing strategy (Unit, Application, Integration, and Black-Box E2E):
 ```bash
 # Run Jest Unit & Integration tests with coverage
 cd backend
-npm run test:coverage
+npm run test:cov
 
 # Run Git-native Bruno E2E API suites against the live server
-npm run test:bruno
+cd tests/bruno/FlowGuard
+npx @usebruno/cli@4.4.0 run --env local
 ```
 
-## 🗺 Roadmap & Future Work
-FlowGuard is actively evolving. We are currently in the planning phase for 28+ hours of future enhancements, including:
-* **High-Frequency Moving Median:** Implementing dual-heap algorithms for O(log W) statistical tracking and IQR outlier rejection.
-* **Transactional Outbox:** Asynchronous webhook dispatching for external maintenance systems.
-* **Observability:** OpenMetrics/Prometheus telemetry scraping endpoints.
+## Roadmap and deployment
 
-Check out [ROADMAP.md](./ROADMAP.md) for the full breakdown.
+See [ROADMAP.md](ROADMAP.md), [delivery requirements](docs/architectural/roadmap-delivery.md) and [production operations](docs/operations/production.md). The Compose seed accounts and Bruno workflows are for local testing only.
 
 ## 📄 License
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
