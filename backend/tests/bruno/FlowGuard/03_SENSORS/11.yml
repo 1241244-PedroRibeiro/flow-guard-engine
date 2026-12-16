@@ -1,5 +1,5 @@
 info:
-  name: "11 · AC1 · serialNumber demasiado curto (2 chars) → 422"
+  name: "11 · AC1 · serialNumber demasiado curto (2 chars) → 400"
   type: http
   seq: 15
 http:
@@ -22,7 +22,7 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test("422 Unprocessable Entity", function() {
-          expect(res.getStatus()).to.equal(422);
-          expect(res.getBody().message).to.include("at least 3");
+        test("400 Bad Request", function() {
+          expect(res.getStatus()).to.equal(400);
+          expect(res.getBody().details.join(" ")).to.include("serialNumber");
         });

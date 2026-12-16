@@ -1,5 +1,5 @@
 info:
-  name: "10 · AC1 · serialNumber vazio → 422"
+  name: "10 · AC1 · serialNumber vazio → 400"
   type: http
   seq: 14
 http:
@@ -22,7 +22,7 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test("422 Unprocessable Entity", function() {
-          expect(res.getStatus()).to.equal(422);
-          expect(res.getBody().message).to.include("at least 3");
+        test("400 Bad Request", function() {
+          expect(res.getStatus()).to.equal(400);
+          expect(res.getBody().details.join(" ")).to.include("serialNumber");
         });

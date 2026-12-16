@@ -4,7 +4,7 @@ info:
   seq: 34
 http:
   method: PATCH
-  url: "{{baseUrl}}/sensor-nodes/00000000-0000-0000-0000-000000000000/deactivate"
+  url: "{{baseUrl}}/sensor-nodes/00000000-0000-4000-8000-000000000000/deactivate"
   headers:
     - name: Authorization
       value: "Bearer {{engineerToken}}"

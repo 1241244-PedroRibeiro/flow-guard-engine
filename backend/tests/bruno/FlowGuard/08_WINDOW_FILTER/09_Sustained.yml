@@ -1,0 +1,21 @@
+info:
+  name: 09 Sustained
+  type: http
+  seq: 9
+http:
+  method: POST
+  url: '{{baseUrl}}/sensor-nodes/{{windowSensorId}}/telemetry-readings'
+  auth:
+    type: bearer
+    token: '{{adminToken}}'
+  body:
+    type: json
+    data: |-
+      {"rawValue":20,"unit":"mm/s"}
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Sustained", function() {
+          expect(res.getStatus()).to.equal(201);
+        });

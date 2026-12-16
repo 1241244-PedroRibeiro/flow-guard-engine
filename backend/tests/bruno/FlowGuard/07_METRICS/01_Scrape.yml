@@ -1,0 +1,19 @@
+info:
+  name: Prometheus metrics scrape
+  type: http
+  seq: 1
+http:
+  method: GET
+  url: '{{baseUrl}}/metrics'
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Prometheus exposition", function() {
+          expect(res.getStatus()).to.equal(200);
+          const body = res.getBody();
+          expect(body).to.include("# TYPE flowguard_telemetry_readings_ingested_total counter");
+          expect(body).to.include("flowguard_active_anomaly_alerts");
+          expect(body).to.include("flowguard_conveyor_lines_total");
+          expect(body).to.include("flowguard_sliding_window_evaluation_duration_ms");
+        });

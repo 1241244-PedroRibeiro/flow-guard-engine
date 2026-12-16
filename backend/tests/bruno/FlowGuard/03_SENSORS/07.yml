@@ -14,7 +14,7 @@ http:
     type: json
     data: |
       {
-        "lineId": "00000000-0000-0000-0000-000000000000",
+        "lineId": "00000000-0000-4000-8000-000000000000",
         "serialNumber": "SN-FG03-{{runId}}-NOLINE",
         "sensorType": "MOTOR_VIBRATION"
       }

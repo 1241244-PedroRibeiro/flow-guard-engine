@@ -4,7 +4,7 @@ info:
   seq: 25
 http:
   method: PUT
-  url: "{{baseUrl}}/sensor-nodes/00000000-0000-0000-0000-000000000000/threshold-rule"
+  url: "{{baseUrl}}/sensor-nodes/00000000-0000-4000-8000-000000000000/threshold-rule"
   headers:
     - name: Authorization
       value: "Bearer {{engineerToken}}"

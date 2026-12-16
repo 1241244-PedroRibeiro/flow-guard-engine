@@ -1,0 +1,22 @@
+info:
+  name: 01 Create Sensor
+  type: http
+  seq: 1
+http:
+  method: POST
+  url: '{{baseUrl}}/sensor-nodes'
+  auth:
+    type: bearer
+    token: '{{adminToken}}'
+  body:
+    type: json
+    data: |-
+      {"lineId":"{{fg03LineId}}","serialNumber":"SN-WIN-{{runId}}","sensorType":"MOTOR_VIBRATION"}
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Created", function() {
+          expect(res.getStatus()).to.equal(201);
+          bru.setEnvVar("windowSensorId", res.getBody().id);
+        });

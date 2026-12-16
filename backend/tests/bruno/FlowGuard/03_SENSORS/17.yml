@@ -1,5 +1,5 @@
 info:
-  name: "17 · AC2 · windowSizeSamples = 2 (< 3) → 422"
+  name: "17 · AC2 · windowSizeSamples = 2 (< 3) → 400"
   type: http
   seq: 21
 http:
@@ -23,7 +23,7 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test("422 Unprocessable Entity", function() {
-          expect(res.getStatus()).to.equal(422);
-          expect(res.getBody().message).to.include("between 3 and 128");
+        test("400 Bad Request", function() {
+          expect(res.getStatus()).to.equal(400);
+          expect(res.getBody().details.join(" ")).to.include("windowSizeSamples");
         });

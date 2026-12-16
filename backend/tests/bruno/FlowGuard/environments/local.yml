@@ -7,50 +7,52 @@ variables:
   - name: adminPassword
     value: FlowGuard#2026!
   - name: engineerEmail
-    value: eng.ribeiro@flowguard.industrial
+    value: alice.smith@flowguard.industrial
   - name: engineerPassword
     value: FlowGuard#2026!
   - name: operatorEmail
-    value: op.silva@flowguard.industrial
+    value: bob.johnson@flowguard.industrial
   - name: operatorPassword
     value: FlowGuard#2026!
-  - name: adminToken
-    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTQxMTEtODExMS0xMTExMTExMTExMDEiLCJlbWFpbCI6ImFkbWluQGZsb3dndWFyZC5pbmR1c3RyaWFsIiwicm9sZXMiOlsiQURNSU5JU1RSQVRPUiJdLCJpYXQiOjE3OTM2NDU1NTQsImV4cCI6MTc5MzY3NDM1NH0.WNiijww0g_dcL4HCHpd51ErwLHJCuAZEUGALqtsmbMk
-  - name: operatorToken
-    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzMzMzMzMy0zMzMzLTQzMzMtODMzMy0zMzMzMzMzMzMzMDMiLCJlbWFpbCI6Im9wLnNpbHZhQGZsb3dndWFyZC5pbmR1c3RyaWFsIiwicm9sZXMiOlsiT1BFUkFUT1IiXSwiaWF0IjoxNzkzNjQ1NTU1LCJleHAiOjE3OTM2NzQzNTV9.n5dNB0-oEEsqfQ2B20bHdgwHUZJ-KrPxjoIbosO7PfQ
-  - name: hackerEmail
-    value: hacker-1793645550@flowguard.industrial
-  - name: newUserId
-    value: acb60712-c9e8-4c26-b416-0f24b3431075
-  - name: staffEmail
-    value: eng-1793645551@flowguard.industrial
-  - name: testSectorId
-    value: 787685ad-5f3a-43b5-89c7-a74ee4ecb4cc
-  - name: testSectorCode
-    value: SEC-TEST-848
-  - name: testLineId
-    value: fa88a7a2-257d-4305-8c56-4d3cb0498210
-  - name: engineerToken
-    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyMjIyMjIyMi0yMjIyLTQyMjItODIyMi0yMjIyMjIyMjIyMDIiLCJlbWFpbCI6ImVuZy5yaWJlaXJvQGZsb3dndWFyZC5pbmR1c3RyaWFsIiwicm9sZXMiOlsiRU5HSU5FRVIiXSwiaWF0IjoxNzkzNjQ1NTU0LCJleHAiOjE3OTM2NzQzNTR9.GIFvc98WMWZ8MDJmUuq4qlbvf4GM-1aaOAFFy1XZqs0
-  - name: fg03SectorId
-    value: 6d14bf37-a64e-4f25-b729-ed787613b4e0
   - name: runId
-    value: "1793645554463"
+    value: "1797451879487"
+  - name: adminToken
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTQxMTEtODExMS0xMTExMTExMTExMDEiLCJlbWFpbCI6ImFkbWluQGZsb3dndWFyZC5pbmR1c3RyaWFsIiwicm9sZXMiOlsiQURNSU5JU1RSQVRPUiJdLCJpYXQiOjE3OTc0NTE4NzksImV4cCI6MTc5NzQ4MDY3OX0.nSCGomK60CxTBm_o_A8HOV4oaoTiIg2klBTfA2-0S5I
+  - name: operatorToken
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzMzMzMzMy0zMzMzLTQzMzMtODMzMy0zMzMzMzMzMzMzMDMiLCJlbWFpbCI6ImJvYi5qb2huc29uQGZsb3dndWFyZC5pbmR1c3RyaWFsIiwicm9sZXMiOlsiT1BFUkFUT1IiXSwiaWF0IjoxNzk3NDUxODc5LCJleHAiOjE3OTc0ODA2Nzl9.09Ep0mAHmjX-snTlPvAobM4wWspQTPgaNZ7M_350AtY
+  - name: hackerEmail
+    value: hacker-1797451877@flowguard.industrial
+  - name: newUserId
+    value: d30a72c5-9d3b-41ae-9790-9673feb18352
+  - name: staffEmail
+    value: eng-1797451877@flowguard.industrial
+  - name: testSectorId
+    value: 7df10f22-1733-4aeb-b2c1-f4f610fd253e
+  - name: testSectorCode
+    value: SEC-TEST-323
+  - name: testLineId
+    value: aa4967ad-cde1-4bac-9108-ac1b5a78a85a
+  - name: engineerToken
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyMjIyMjIyMi0yMjIyLTQyMjItODIyMi0yMjIyMjIyMjIyMDIiLCJlbWFpbCI6ImFsaWNlLnNtaXRoQGZsb3dndWFyZC5pbmR1c3RyaWFsIiwicm9sZXMiOlsiRU5HSU5FRVIiXSwiaWF0IjoxNzk3NDUxODc5LCJleHAiOjE3OTc0ODA2Nzl9.AGPA_p-WZjE4lFytZvATapBFb48S1f0eFWlmD-pVIXc
+  - name: fg03SectorId
+    value: 5c3880f0-e992-49b6-928f-f275d745c601
   - name: fg03LineId
-    value: 52a38a5f-750a-4d2f-97ea-82febb72fb20
+    value: 3f3bab6f-49a0-4343-8d37-036444e06eae
   - name: sensorPrimaryId
-    value: 89acbc30-ceb2-4c1a-acf8-d3bc21d448e4
+    value: fe7d40fb-6764-4216-8b0d-012a0f6618f2
   - name: sensorAdminId
-    value: 1e70363f-8190-4e3f-a8f6-265b03724e04
+    value: 204dfeeb-c193-497b-bb74-c833477c563c
   - name: sensorDeactivateId
-    value: a920dffe-5961-474c-adfa-2eaa93722407
+    value: 8a3d2371-9421-4a0d-a497-5f7dfda2d831
   - name: lastReadingId
-    value: 4db83c3a-4d6e-4b90-b49e-0cdd79588154
+    value: f59d4149-7f7e-4b71-a81e-5db8858b5f35
   - name: criticalAlertId
-    value: 89be98e8-8ae2-4caa-9003-0d9564440317
+    value: 9c24241e-fbef-481c-9894-42987c7c8081
   - name: openAlertId
-    value: d040fefd-77fa-4036-beb1-7cc9c27c60b0
+    value: f6834f02-ca7b-4009-af14-9ed271b901a9
   - name: newOpenAlertId
-    value: 89be98e8-8ae2-4caa-9003-0d9564440317
+    value: 9c24241e-fbef-481c-9894-42987c7c8081
   - name: sparePartId
-    value: f18a857c-7515-47cc-8805-f11af6cc4c36
+    value: 65ec1cfc-58a2-46e1-ac0c-c2e784e2dae4
+  - name: windowSensorId
+    value: 23f8daf5-0638-4a7f-980f-38e799f545cd

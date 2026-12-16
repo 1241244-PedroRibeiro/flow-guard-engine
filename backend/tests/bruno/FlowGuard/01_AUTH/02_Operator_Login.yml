@@ -9,7 +9,7 @@ http:
     type: json
     data: |-
       {
-        "email": "bob.johnson@flowguard.industrial",
+        "email": "{{operatorEmail}}",
         "password": "FlowGuard#2026!"
       }
   auth:

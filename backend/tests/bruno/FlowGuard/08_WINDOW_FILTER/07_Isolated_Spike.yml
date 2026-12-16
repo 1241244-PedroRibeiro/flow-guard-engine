@@ -1,0 +1,23 @@
+info:
+  name: 07 Isolated Spike
+  type: http
+  seq: 7
+http:
+  method: POST
+  url: '{{baseUrl}}/sensor-nodes/{{windowSensorId}}/telemetry-readings'
+  auth:
+    type: bearer
+    token: '{{adminToken}}'
+  body:
+    type: json
+    data: |-
+      {"rawValue":20,"unit":"mm/s"}
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Spike filtered", function() {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody().reading.rawValue).to.equal(20);
+          expect(res.getBody().reading.movingAverage).to.equal(1);
+        });
