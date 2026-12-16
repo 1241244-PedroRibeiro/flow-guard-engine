@@ -11,6 +11,20 @@ jobs:
   backend-test:
     name: Build, Typecheck & Automated Tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: flowguard
+          POSTGRES_PASSWORD: flowguard_test
+          POSTGRES_DB: flowguard_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U flowguard -d flowguard_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      FLOWGUARD_TEST_DATABASE_URL: postgresql://flowguard:flowguard_test@localhost:5432/flowguard_ci
 
     defaults:
       run:
@@ -35,3 +49,21 @@ jobs:
 
       - name: Execute Automated Test Suite (Jest & Supertest)
         run: npm test -- --coverage
+
+      - name: Execute Bruno API workflows
+        env:
+          DATABASE_URL: postgresql://flowguard:flowguard_test@localhost:5432/flowguard_ci
+          NODE_ENV: development
+          JWT_SECRET: flowguard-ci-only-secret-for-tests-2026
+        run: |
+          npm run migrate -- --seed
+          node dist/index.js > /tmp/flowguard-api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid"' EXIT
+          for attempt in {1..30}; do
+            if curl -fsS http://localhost:3050/api/v1/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://localhost:3050/api/v1/health > /dev/null
+          cd tests/bruno/FlowGuard
+          npx --yes @usebruno/cli@4.4.0 run --env local
