@@ -16,6 +16,8 @@ import { SensorModule } from './sensor.module';
 import { SecurityModule } from './security.module';
 import { AlertModule } from './alert.module';
 import { StockModule } from './stock.module';
+import { OutboxModule } from './outbox.module';
+import { MetricsModule } from './metrics.module';
 
 @Module({
   imports: [
@@ -24,6 +26,8 @@ import { StockModule } from './stock.module';
     SecurityModule,
     AlertModule,
     StockModule,
+    OutboxModule,
+    MetricsModule,
   ],
   controllers: [HealthController, AuthController, UserController],
   providers: [
