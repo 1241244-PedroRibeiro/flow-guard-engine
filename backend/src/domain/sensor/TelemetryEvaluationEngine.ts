@@ -13,6 +13,8 @@ import { WindowEvaluation } from './WindowEvaluation';
  */
 export class TelemetryEvaluationEngine {
   private readonly buffers = new Map<string, SlidingWindowBuffer>();
+  private readonly loading = new Map<string, Promise<SlidingWindowBuffer>>();
+  private readonly pendingSpike = new WeakMap<SlidingWindowBuffer, number>();
 
   constructor(
     private readonly warmUpWindow: (sensorId: string, capacity: number) => Promise<number[]> = async () => [],
@@ -62,34 +64,50 @@ export class TelemetryEvaluationEngine {
   }
 
   /** Ensures the sensor's ring buffer is present (lazy warm-up on first touch). */
-  async ensureBuffer(sensorId: string, capacity: number): Promise<SlidingWindowBuffer> {
+  async ensureBuffer(sensorId: string, capacity: number, sensorType?: SensorType): Promise<SlidingWindowBuffer> {
     const existing = this.buffers.get(sensorId);
     if (existing && existing.capacity === capacity) return existing;
-    const buffer = new SlidingWindowBuffer(capacity);
-    if (!existing) {
-      const historical = await this.warmUpWindow(sensorId, capacity);
-      for (const v of historical) buffer.push(v);
-    }
-    this.buffers.set(sensorId, buffer);
-    return buffer;
+    const pending = this.loading.get(sensorId);
+    if (pending) return pending;
+    const load = (async () => {
+      const buffer = new SlidingWindowBuffer(capacity);
+      const historical = existing ? existing.snapshot() : await this.warmUpWindow(sensorId, capacity);
+      for (const v of historical) {
+        if (existing) buffer.push(v);
+        else this.append(buffer, v, sensorType);
+      }
+      this.buffers.set(sensorId, buffer);
+      return buffer;
+    })();
+    this.loading.set(sensorId, load);
+    try { return await load; } finally { this.loading.delete(sensorId); }
   }
 
   /** Filters 2 & 3: ring buffer aggregation + threshold evaluation. */
-  evaluate(buffer: SlidingWindowBuffer, rule: ThresholdRule, rawValue: number): WindowEvaluation {
-    buffer.push(rawValue);
+  evaluate(buffer: SlidingWindowBuffer, rule: ThresholdRule, rawValue: number, sensorType?: SensorType): WindowEvaluation {
+    this.append(buffer, rawValue, sensorType);
     const movingAverage = buffer.movingAverage();
     const movingMedian = buffer.movingMedian();
-    const sampleCount = buffer.size;
-
     const severity = this.classify(movingAverage, rule);
-    return {
-      movingAverage,
-      movingMedian,
-      sampleCount,
-      breachDetected: severity !== null,
-      severity,
-    };
+    return { movingAverage, movingMedian, sampleCount: buffer.size, breachDetected: severity !== null, severity };
   }
+
+  private append(buffer: SlidingWindowBuffer, rawValue: number, sensorType?: SensorType): void {
+    let value = rawValue;
+    if ((sensorType === SensorType.MOTOR_VIBRATION || sensorType === SensorType.OPTICAL_COUNTER) && buffer.size >= 4) {
+      const bounds = buffer.quartileBounds();
+      if (rawValue < bounds.lower || rawValue > bounds.upper) {
+        const median = buffer.movingMedian();
+        const previous = this.pendingSpike.get(buffer);
+        // A second consecutive deviation in the same direction is treated as a sustained change.
+        if (previous === undefined || Math.sign(previous - median) !== Math.sign(rawValue - median)) value = median;
+        this.pendingSpike.set(buffer, rawValue);
+      } else this.pendingSpike.delete(buffer);
+    } else this.pendingSpike.delete(buffer);
+    buffer.push(value);
+  }
+
+  invalidate(sensorId: string): void { this.buffers.delete(sensorId); }
 
   private classify(mu: number, rule: ThresholdRule): AlertSeverity | null {
     const critical = rule.getCriticalLimit().getNumericValue();
@@ -101,6 +119,7 @@ export class TelemetryEvaluationEngine {
 
   reset(): void {
     this.buffers.clear();
+    this.loading.clear();
   }
 
   getBufferCapacity(sensorId: string): number | null {
