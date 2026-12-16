@@ -12,7 +12,8 @@ export class JoiValidationPipe implements PipeTransform {
       convert: true,
     });
     if (error) {
-      throw new BadRequestException(error.message);
+      throw new BadRequestException({ error: 'Bad Request', message: 'Request validation failed',
+        details: error.details.map(detail => `${detail.path.join('.')}: ${detail.message}`) });
     }
     return validated;
   }

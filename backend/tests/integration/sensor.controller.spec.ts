@@ -8,6 +8,7 @@ import { UserRole } from '../../src/domain/user/UserRole';
 import { InMemorySensorTelemetryRepository } from '../helpers/fakes/InMemorySensorTelemetryRepository';
 
 describe('SensorNodeController (e2e-in-memory)', () => {
+    const lineId = '22222222-2222-4222-8222-222222222222';
     let app: INestApplication;
     let repo: InMemorySensorTelemetryRepository;
     let engineerToken: string;
@@ -15,7 +16,7 @@ describe('SensorNodeController (e2e-in-memory)', () => {
 
     beforeAll(async () => {
         repo = new InMemorySensorTelemetryRepository();
-        repo.seedLine('line-1');
+        repo.seedLine(lineId);
 
         const moduleRef = await Test.createTestingModule({
             imports: [SensorModule],
@@ -55,7 +56,7 @@ describe('SensorNodeController (e2e-in-memory)', () => {
         const res = await request(app.getHttpServer())
             .post('/api/v1/sensor-nodes')
             .set('Authorization', `Bearer ${engineerToken}`)
-            .send({ lineId: 'line-1', serialNumber: 'SN-VIB-9001', sensorType: 'MOTOR_VIBRATION' });
+            .send({ lineId, serialNumber: 'SN-VIB-9001', sensorType: 'MOTOR_VIBRATION' });
         expect(res.status).toBe(201);
         expect(res.body.serialNumber).toBe('SN-VIB-9001');
     });
@@ -64,7 +65,7 @@ describe('SensorNodeController (e2e-in-memory)', () => {
         const res = await request(app.getHttpServer())
             .post('/api/v1/sensor-nodes')
             .set('Authorization', `Bearer ${operatorToken}`)
-            .send({ lineId: 'line-1', serialNumber: 'SN-VIB-0002', sensorType: 'MOTOR_VIBRATION' });
+            .send({ lineId, serialNumber: 'SN-VIB-0002', sensorType: 'MOTOR_VIBRATION' });
         expect(res.status).toBe(403);
     });
 
@@ -73,7 +74,7 @@ describe('SensorNodeController (e2e-in-memory)', () => {
         const res = await request(app.getHttpServer())
             .post('/api/v1/sensor-nodes')
             .set('Authorization', `Bearer ${engineerToken}`)
-            .send({ lineId: 'line-1', serialNumber: 'sn-vib-9001', sensorType: 'MOTOR_VIBRATION' });
+            .send({ lineId, serialNumber: 'sn-vib-9001', sensorType: 'MOTOR_VIBRATION' });
         expect(res.status).toBe(409);
     });
 
@@ -81,7 +82,7 @@ describe('SensorNodeController (e2e-in-memory)', () => {
         const created = await request(app.getHttpServer())
             .post('/api/v1/sensor-nodes')
             .set('Authorization', `Bearer ${engineerToken}`)
-            .send({ lineId: 'line-1', serialNumber: 'SN-VIB-9003', sensorType: 'MOTOR_VIBRATION' });
+            .send({ lineId, serialNumber: 'SN-VIB-9003', sensorType: 'MOTOR_VIBRATION' });
 
         const res = await request(app.getHttpServer())
             .put(`/api/v1/sensor-nodes/${created.body.id}/threshold-rule`)
