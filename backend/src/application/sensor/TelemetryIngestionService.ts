@@ -11,14 +11,26 @@ import { TelemetryIngestionEvaluationResponseDto } from './dto/TelemetryIngestio
 import { QueryTelemetryReadingsQuery } from './dto/QueryTelemetryReadingsQuery';
 import { PaginatedTelemetryReadingsResponseDto } from './dto/PaginatedTelemetryReadingsResponseDto';
 import { ISensorTelemetryRepository } from './ports/ISensorTelemetryRepository';
+import { ITelemetryMetrics } from './ports/ITelemetryMetrics';
 
 export class TelemetryIngestionService {
+  private readonly inFlight = new Map<string, Promise<unknown>>();
   constructor(
     private readonly repo: ISensorTelemetryRepository,
     private readonly engine: TelemetryEvaluationEngine,
+    private readonly metrics?: ITelemetryMetrics,
   ) {}
 
   async ingest(cmd: IngestTelemetryReadingCommand): Promise<TelemetryIngestionEvaluationResponseDto> {
+    const previous = this.inFlight.get(cmd.sensorId) ?? Promise.resolve();
+    const operation = previous.catch(() => undefined).then(() => this.ingestSerially(cmd));
+    this.inFlight.set(cmd.sensorId, operation);
+    try { return await operation; } finally {
+      if (this.inFlight.get(cmd.sensorId) === operation) this.inFlight.delete(cmd.sensorId);
+    }
+  }
+
+  private async ingestSerially(cmd: IngestTelemetryReadingCommand): Promise<TelemetryIngestionEvaluationResponseDto> {
     const ctx = await this.repo.findIngestionContext(cmd.sensorId);
     if (!ctx) throw new EntityNotFoundException(`SensorNode ${cmd.sensorId} not found.`);
     if (!ctx.thresholdRule) {
@@ -32,13 +44,15 @@ export class TelemetryIngestionService {
     const buffer = await this.engine.ensureBuffer(
       ctx.sensor.getId(),
       ctx.thresholdRule.getWindowSizeSamples(),
+      ctx.sensor.getSensorType(),
     );
-    const evaluation = this.engine.evaluate(buffer, ctx.thresholdRule, cmd.rawValue);
-
     const recordedAt = cmd.recordedAt ? new Date(cmd.recordedAt) : new Date();
     if (Number.isNaN(recordedAt.getTime())) {
       throw new DomainInvariantException(`Invalid recordedAt: ${cmd.recordedAt}`);
     }
+    const started = performance.now();
+    const evaluation = this.engine.evaluate(buffer, ctx.thresholdRule, cmd.rawValue, ctx.sensor.getSensorType());
+    const evaluationMs = performance.now() - started;
 
     const reading = TelemetryReading.create({
       id: randomUUID(),
@@ -82,11 +96,13 @@ export class TelemetryIngestionService {
       });
     }
 
-    await this.repo.ingestTelemetryAtomically({
-      reading,
-      alert,
-      newLineStatusIfBreach: alert ? newLineStatus : null,
-    });
+    try {
+      await this.repo.ingestTelemetryAtomically({ reading, alert, newLineStatusIfBreach: alert ? newLineStatus : null });
+    } catch (error) {
+      this.engine.invalidate(cmd.sensorId);
+      throw error;
+    }
+    this.metrics?.recordIngestion(ctx.sensor.getSensorType(), evaluationMs);
 
     return {
       reading: {

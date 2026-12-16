@@ -1,4 +1,5 @@
 import { Pool } from 'pg';
+import { OptimisticConcurrencyConflictException } from '../../../domain/common/exceptions/OptimisticConcurrencyConflictException';
 import { TelemetryValue } from '../../../domain/common/TelemetryValue';
 import { SensorNode } from '../../../domain/sensor/SensorNode';
 import { ThresholdRule } from '../../../domain/sensor/ThresholdRule';
@@ -123,18 +124,12 @@ export class PostgresSensorTelemetryRepository implements ISensorTelemetryReposi
     async saveThresholdRule(rule: ThresholdRule): Promise<void> {
         const warning = rule.getWarningLimit();
         const critical = rule.getCriticalLimit();
-        await this.pool.query(
+        const result = rule.getVersion() === 1 ? await this.pool.query(
             `INSERT INTO threshold_rules
                 (id, sensor_id, warning_limit, critical_limit, unit,
                  window_size_samples, version, updated_at)
              VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
-             ON CONFLICT (sensor_id) DO UPDATE SET
-                warning_limit = EXCLUDED.warning_limit,
-                critical_limit = EXCLUDED.critical_limit,
-                unit = EXCLUDED.unit,
-                window_size_samples = EXCLUDED.window_size_samples,
-                version = threshold_rules.version + 1,
-                updated_at = NOW()`,
+             ON CONFLICT (sensor_id) DO NOTHING`,
             [
                 rule.getId(),
                 rule.getSensorId(),
@@ -144,7 +139,22 @@ export class PostgresSensorTelemetryRepository implements ISensorTelemetryReposi
                 rule.getWindowSizeSamples(),
                 rule.getVersion(),
             ],
+        ) : await this.pool.query(
+            `UPDATE threshold_rules SET warning_limit = $1, critical_limit = $2, unit = $3,
+                window_size_samples = $4, version = version + 1, updated_at = NOW()
+              WHERE id = $5 AND version = $6`,
+            [warning.getNumericValue(), critical.getNumericValue(), warning.getUnit(),
+                rule.getWindowSizeSamples(), rule.getId(), rule.getVersion() - 1],
         );
+        if (result.rowCount !== 1) throw new OptimisticConcurrencyConflictException('ThresholdRule was modified by another transaction');
+    }
+
+    async activeWindows(): Promise<{ id: string; capacity: number; sensorType: import('../../../domain/sensor/SensorType').SensorType }[]> {
+        const { rows } = await this.pool.query(
+            `SELECT sn.id, sn.sensor_type, tr.window_size_samples FROM sensor_nodes sn
+             JOIN threshold_rules tr ON tr.sensor_id = sn.id WHERE sn.is_active = TRUE`,
+        );
+        return rows.map(r => ({ id: r.id, capacity: r.window_size_samples, sensorType: r.sensor_type }));
     }
 
     async findThresholdRuleBySensorId(sensorId: string): Promise<ThresholdRule | null> {
@@ -223,7 +233,7 @@ export class PostgresSensorTelemetryRepository implements ISensorTelemetryReposi
             `SELECT raw_value
                FROM telemetry_readings
               WHERE sensor_id = $1
-              ORDER BY recorded_at DESC
+              ORDER BY recorded_at DESC, id DESC
               LIMIT $2`,
             [sensorId, limit],
         );
@@ -263,6 +273,12 @@ export class PostgresSensorTelemetryRepository implements ISensorTelemetryReposi
                      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
                     [a.id, a.sensorId, a.lineId, a.readingId, a.severity, a.status, a.message, a.triggeredAt],
                 );
+                await client.query(
+                    `INSERT INTO outbox_webhook_events (alert_id, event_type, payload)
+                     VALUES ($1, 'ANOMALY_ALERT_CREATED', $2::jsonb)`,
+                    [a.id, JSON.stringify({ alertId: a.id, sensorId: a.sensorId, lineId: a.lineId,
+                        readingId: a.readingId, severity: a.severity, message: a.message, triggeredAt: a.triggeredAt })],
+                );
             }
 
             if (cmd.alert && cmd.newLineStatusIfBreach) {
@@ -273,7 +289,10 @@ export class PostgresSensorTelemetryRepository implements ISensorTelemetryReposi
                             version = version + 1,
                             updated_at = NOW()
                       WHERE id = $2
-                        AND operational_status <> $1`,
+                        AND is_active = TRUE
+                        AND operational_status <> 'FAULT_HALTED'
+                        AND operational_status <> $1
+                        AND ($1 <> 'DEGRADED_WARNING' OR operational_status = 'RUNNING')`,
                     [cmd.newLineStatusIfBreach, cmd.alert.lineId],
                 );
                 // rowCount === 0 → line already in target status; idempotent, safe to proceed

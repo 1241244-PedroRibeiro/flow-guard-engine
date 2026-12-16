@@ -16,6 +16,7 @@ import { ThresholdRule } from '../../src/domain/sensor/ThresholdRule';
 import { TelemetryValue } from '../../src/domain/common/TelemetryValue';
 import { ConveyorLine } from '../../src/domain/topology/ConveyorLine';
 import { LineStatus } from '../../src/domain/topology/LineStatus';
+import { MetricsRegistry } from '../../src/infrastructure/metrics/MetricsRegistry';
 
 const SENSOR_UUID = '11111111-1111-4111-8111-111111111111';
 const LINE_UUID = '22222222-2222-4222-8222-222222222222';
@@ -67,9 +68,11 @@ const buildSeededRepo = () => {
 describe('TelemetryIngestionController (NestJS in-memory)', () => {
   let app: INestApplication;
   let repo: InMemorySensorTelemetryRepository;
+  let metrics: MetricsRegistry;
 
   beforeEach(async () => {
     repo = buildSeededRepo();
+    metrics = new MetricsRegistry();
 
     const moduleRef = await Test.createTestingModule({
       controllers: [TelemetryIngestionController],
@@ -82,7 +85,7 @@ describe('TelemetryIngestionController (NestJS in-memory)', () => {
     })
       .overrideProvider(TelemetryIngestionService)
       .useFactory({
-        factory: (r: any, e: any) => new TelemetryIngestionService(r, e),
+        factory: (r: any, e: any) => new TelemetryIngestionService(r, e, metrics),
         inject: ['ISensorTelemetryRepository', TelemetryEvaluationEngine],
       })
       .overrideGuard(JwtAuthGuard).useValue({ canActivate: () => true })
@@ -104,6 +107,7 @@ describe('TelemetryIngestionController (NestJS in-memory)', () => {
     expect(res.status).toBe(201);
     expect(res.body.reading).toMatchObject({ rawValue: 3.2, unit: 'mm/s', windowSampleCount: 1 });
     expect(res.body.evaluation.breachDetected).toBe(false);
+    expect(metrics.render({}, {})).toContain('flowguard_telemetry_readings_ingested_total{sensor_type="MOTOR_VIBRATION"} 1');
   });
 
   it('AC2 — 201 with alert + FAULT_HALTED on critical', async () => {

@@ -7,13 +7,22 @@ import { TelemetryEvaluationEngine } from '../domain/sensor/TelemetryEvaluationE
 import { PostgresSensorTelemetryRepository } from '../infrastructure/persistence/repositories/PostgresSensorTelemetryRepository';
 import { JwtTokenService } from '../infrastructure/security/JwtTokenService';
 import { pool } from '../infrastructure/persistence/connection';
+import { WindowBootstrap } from '../application/sensor/WindowBootstrap';
+import { MetricsModule } from './metrics.module';
+import { MetricsRegistry } from '../infrastructure/metrics/MetricsRegistry';
 
 @Module({
+    imports: [MetricsModule],
     controllers: [
         SensorNodeController,
         TelemetryIngestionController,
     ],
     providers: [
+        {
+            provide: WindowBootstrap,
+            useFactory: (engine, repo) => new WindowBootstrap(engine, repo),
+            inject: [TelemetryEvaluationEngine, 'ISensorTelemetryRepository'],
+        },
         {
             provide: 'ITokenService',
             useFactory: () => new JwtTokenService(),
@@ -40,8 +49,8 @@ import { pool } from '../infrastructure/persistence/connection';
         },
         {
             provide: TelemetryIngestionService,
-            useFactory: (repo, engine) => new TelemetryIngestionService(repo, engine),
-            inject: ['ISensorTelemetryRepository', TelemetryEvaluationEngine],
+            useFactory: (repo, engine, metrics) => new TelemetryIngestionService(repo, engine, metrics),
+            inject: ['ISensorTelemetryRepository', TelemetryEvaluationEngine, MetricsRegistry],
         },
     ],
     exports: [SensorManagementService, TelemetryIngestionService],

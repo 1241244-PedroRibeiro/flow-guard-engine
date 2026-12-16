@@ -19,6 +19,13 @@ export class InMemorySensorTelemetryRepository implements ISensorTelemetryReposi
   public lineUpdates: Array<{ lineId: string; status: string }> = [];
   public atomicWrites = 0;
 
+  async activeWindows() {
+    return [...this.sensorMap.values()].flatMap(sensor => {
+      const rule = this.ruleMap.get(sensor.getId());
+      return sensor.getIsActive() && rule ? [{ id: sensor.getId(), capacity: rule.getWindowSizeSamples(), sensorType: sensor.getSensorType() }] : [];
+    });
+  }
+
   /**
    * Helper de testes: cria uma ConveyorLine mínima para satisfazer
    * dependências de integridade referencial em testes de sensores.
@@ -29,7 +36,7 @@ export class InMemorySensorTelemetryRepository implements ISensorTelemetryReposi
       ConveyorLine.reconstitute({
         id: lineId,
         sectorId: 'sector-1',
-        lineCode: `L-${lineId}`,
+        lineCode: `L-${lineId.slice(0, 27)}`,
         name: `Line ${lineId}`,
         operationalStatus: LineStatus.RUNNING,
         isActive: true,
