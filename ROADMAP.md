@@ -1,5 +1,7 @@
 # FlowGuard — Engineering Roadmap & Planned Future Work (28+ Hours)
 
+> **Estado em 18/12/2026.** As estimativas e fases abaixo preservam o plano original. Consulte os [critérios de entrega](docs/architectural/roadmap-delivery.md) e a [integração com o Bridge](docs/integracao-bridge.md). Cada instalação requer aceitação própria.
+
 > **Project Status:** Active Baseline Implemented (`v1.0.0`)  
 > **Planned Upcoming Effort:** ~28 Hours across 5 Engineering Milestones  
 > **Architecture Reference:** Clean / Onion Modular Monolith (`docs/sad/`, `ADR-0001` to `ADR-0008`)

@@ -1,5 +1,7 @@
 # FlowGuard — User Stories & Functional Catalogue (Stage 1 Baseline vs. Stage 2 AI Roadmap)
 
+> Os critérios de integração complementam as histórias internas. FG-I01 a FG-I04 cobrem entrega, filtragem, identidade e previsão. [Diagrama e provas](../integracao-bridge.md).
+
 ## 1. Executive Overview & Stage Allocation
 
 In accordance with Requirements Engineering best practices (Master KB §2.1, §18.1) and the architectural vision of **FlowGuard** (`01-problem-statement.md`, `ROADMAP.md`), this catalogue formalizes all Engineering (`ENG`), Architectural (`ARC`), and Functional (`FG`) User Stories across the project's two development stages:

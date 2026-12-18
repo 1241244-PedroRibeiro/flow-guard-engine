@@ -1,5 +1,7 @@
 # Roadmap delivery requirements
 
+> Os critérios de integração complementam as histórias internas. FG-I01 a FG-I04 cobrem entrega, filtragem, identidade e previsão. [Diagrama e provas](../integracao-bridge.md).
+
 This specification extends FG09–FG11 and the existing telemetry and persistence stories. References are ROADMAP.md, KB §§3, 6, 8, 20, 23, 28 and ADR-0001–0008.
 
 ## Acceptance criteria
