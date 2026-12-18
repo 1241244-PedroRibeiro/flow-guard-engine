@@ -1,5 +1,9 @@
 # FlowGuard
 
+## Portal integrado · 18 de dezembro de 2026
+
+O FlowGuard recebe telemetria, deteta anomalias e entrega alertas assinados. A consulta de sensores e a estimativa de vida útil ficam no Bridge. Consulte [integração, diagrama e aceitação](docs/integracao-bridge.md), [produção](docs/operations/production.md) e [contrato HTTP](docs/api/openapi.yaml). O arranque integrado de desenvolvimento é feito pelo Abrir-Portal-Fabrica.cmd no repositório flowguard-oee-bridge. Abra o portal em http://localhost:3060/portal/ apenas nesse cenário.
+
 > **Industrial Line & Conveyor Telemetry & Anomaly Detection Engine**
 
 ## 📖 Overview
@@ -26,7 +30,7 @@ This Knowledge Base acts as the **single source of truth** for the AI, providing
 ## 📊 Engineering Reports
 To demonstrate rigorous engineering governance and transparent development, the following reports are included:
 - **[AI Usage & Governance Report](./docs/reports/ai-usage.md):** Details on how AI was safely integrated (human-in-the-loop) to build this project, ensuring strict adherence to domain invariants.
-- **[Architectural Evolution & Contributions](./docs/reports/architectural-evolution.md):** A deep dive into the sequential, bottom-up development of the entire baseline (FG01-FG06).
+- **[Architectural Evolution & Contributions](./docs/reports/architectural-evolution.md):** A deep dive into the sequential, bottom-up development of the entire baseline (FG01-FG11).
 
 ## 🏗 Architecture & Documentation
 The repository contains exhaustive architectural documentation located in the `docs/` directory, including:

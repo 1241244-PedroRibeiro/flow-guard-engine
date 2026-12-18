@@ -1,5 +1,9 @@
 # Deployment and verification
 
+## Ligação ao Bridge
+
+Consulte [configuração e diagnóstico](../integracao-bridge.md). Confirme a saída HTTPS para o webhook e a entrada das consultas autenticadas do Bridge. Proteja /api/v1/metrics na rede, pois a rota é pública na aplicação. Verifique a fila após cada indisponibilidade.
+
 ## Production setup
 
 Use a separate PostgreSQL database and JWT secret for each company. The application has no tenant isolation within a database. The included Compose file and seed data are for local development and API testing only.
