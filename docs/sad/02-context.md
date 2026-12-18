@@ -1,5 +1,7 @@
 # Operational Context & Business Environment: FlowGuard
 
+> A fronteira externa inclui o Bridge. Cada empresa mantém serviços, bases e identidades independentes. [Diagrama e provas](../integracao-bridge.md).
+
 ## 1. Project Context & Industrial Domain Alignment
 
 This document establishes the operational and business context for **FlowGuard**, an advanced industrial line telemetry and anomaly detection engine designed for manufacturing plants, automated assembly lines, and high-throughput commercial logistics hubs (such as automated distribution centers and sorting warehouses).

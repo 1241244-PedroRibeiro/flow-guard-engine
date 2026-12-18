@@ -1,5 +1,7 @@
 # Key Architectural Scenarios: FlowGuard
 
+> Inclua no ensaio a entrega assinada, o atraso do turno e o reprocessamento. Compare os IDs de alerta, entrega e turno. [Diagrama e provas](../integracao-bridge.md).
+
 ## 1. Introduction and Purpose of Key Scenarios
 In software architecture documentation, key architectural scenarios capture the most critical functional paths, high-risk operational areas, and quality attribute intersections that validate the system's design against non-functional drivers (ARQSI_01_intro_SW_ARCH.pdf, p. 19; ARQSI_02_sw_ach_documentation.pdf, p. 5)[cite: 19]. For the FlowGuard telemetry engine, these scenarios exercise security boundaries, referential consistency, sliding-window streaming math, and modular component isolation under realistic industrial conditions.
 

@@ -1,5 +1,7 @@
 # Architecture Summary: Services, Functionalities & REST API Contracts
 
+> Os critérios de integração complementam as histórias internas. FG-I01 a FG-I04 cobrem entrega, filtragem, identidade e previsão. [Diagrama e provas](../integracao-bridge.md).
+
 ## 1. Summary of Services & Processing Pipeline
 
 Every request in **FlowGuard** traverses the same deterministic Clean Architecture pipeline (`ADR-0001`, `ADR-0002`):  
@@ -118,4 +120,3 @@ Every request in **FlowGuard** traverses the same deterministic Clean Architectu
 | `POST` | `/api/v1/spare-parts` | Register new spare-part catalog item with initial stock | Engineer+ | `201 Created` | `400`, `401`, `403`, `409`, `422` |
 | `POST` | `/api/v1/spare-parts/:id/replenish` | Increase abstract spare-part stock units | Engineer+ | `200 OK` + Balance | `400`, `401`, `403`, `404`, `422` |
 | `POST` | `/api/v1/spare-parts/:id/consume` | Deduct abstract spare-part stock units (`SELECT ... FOR UPDATE`, prevents $< 0$) | Operator+ | `200 OK` + Balance | `400`, `401`, `404`, `422` |
-

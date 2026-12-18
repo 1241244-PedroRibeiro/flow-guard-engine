@@ -1,5 +1,7 @@
 # REST API Design Specification & Architectural Contract Guidelines: FlowGuard
 
+> Para chamadas atuais use o [contrato HTTP](../api/openapi.yaml). Os exemplos da baseline têm valor histórico. [Diagrama e provas](../integracao-bridge.md).
+
 ## 1. Executive Summary and Contract-First Methodology
 In strict alignment with **ADR-0006 (RESTful API Design, Intentional Resource Modeling, Boundary Validation & OpenAPI 3.0)** and the REST architectural principles formulated by Roy Fielding (KB §8.2, §8.3), this document establishes the formal transport conventions, RBAC permissions matrix, Data Transfer Object (DTO) payload contracts, and error resolution rules for the **FlowGuard Back-End REST API**.
 

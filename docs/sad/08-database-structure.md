@@ -1,5 +1,7 @@
 # Database Structure, Physical Relational ERD, Constraint Matrix & CQRS Views
 
+> A base do Bridge guarda uma cópia do alerta e do turno selecionado. Não existem chaves estrangeiras entre bases de serviços distintos. [Diagrama e provas](../integracao-bridge.md).
+
 ## 1. Context, Strategic Rationale, and Architectural Alignment
 
 The relational database tier of **FlowGuard** is engineered in **PostgreSQL 16+** to satisfy the strict data governance, high-concurrency write isolation, and low-latency read projection requirements established in **ADR-0001**, **ADR-0002**, and **ADR-0003** (`01-problem-statement.md`, §2.2–§2.4; KB §9.3, §11.3, §21.1–§21.3).
