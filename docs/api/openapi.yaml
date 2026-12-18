@@ -7,6 +7,8 @@ info:
     Covers stateless JWT/Argon2id authentication, RBAC user governance, hierarchical plant sectors
     and conveyor lines, sensor nodes and threshold rules, real-time sliding-window telemetry ingestion,
     anomaly alert lifecycles, abstract spare-part inventory control, and OpenMetrics observability.
+    Outbound delivery is documented in docs/integracao-bridge.md.
+    The Bridge receives POST /api/v1/events/flowguard on a separate origin.
   version: 1.0.0
   license:
     name: MIT
@@ -65,7 +67,7 @@ paths:
 
   /metrics:
     get:
-      summary: Expose real-time OpenMetrics / Prometheus telemetry counters (Roadmap Task 5)
+      summary: Expose real-time OpenMetrics / Prometheus telemetry counters (public endpoint, restrict at ingress)
       operationId: scrapePrometheusMetrics
       tags:
         - Diagnostics & Observability
